@@ -134,3 +134,60 @@ Evaluamos los determinantes compuestos:
    * Calculamos $\{\text{IDPedido, IDPlatillo}\}^+$ con las dependencias restantes:
      $$\{\text{IDPedido, IDPlatillo}\}^+ \xrightarrow{DF_9} \{\text{IDPedido, IDPlatillo, Cantidad, PrecioUnitario}\} \xrightarrow{DF_{10}} \{\dots, \text{Subtotal}\}$$
    * Como `Subtotal` se alcanza transitivamente mediante `Cantidad` y `PrecioUnitario`, la dependencia $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Subtotal}$ es **redundante** y se elimina.
+
+
+
+---
+
+## Ejercicio 1.3. Las formas normales
+
+### Diagnóstico del esquema inicial
+
+* **`MESERO`, `CHEF` *(con columna Especialidad)*, `TELEFONO_CLIENTE`, `ASIGNACION_CHEF_PLATILLO`:** Se encuentran en **BCNF**, ya que todos sus atributos son atómicos y los únicos determinantes son sus claves candidatas.
+* **`CLIENTE` y `EMPLEADO`:** Presentan redundancia por atributo multivaluado (`Telefono` repetido en `CLIENTE` y sin desagregar en `EMPLEADO`), afectando la atomicidad de diseño (**1FN**).
+* **`PLATILLO`:** Aunque sus dependencias cumplen **BCNF**, incluye incorrectamente la llave foránea `ID_Empleado`, duplicando la relación ya resuelta en `ASIGNACION_CHEF_PLATILLO`.
+* **`PEDIDO`:** Cumple BCNF estructuralmente, pero almacena el campo calculado `Total` (dependiente de la suma de `DETALLE_PEDIDO`).
+* **`DETALLE_PEDIDO`:** Se encuentra en **2FN**, pero **viola 3FN** debido a la dependencia transitiva:
+  $$\{\text{IDPedido, IDPlatillo}\} \rightarrow \{\text{Cantidad, PrecioUnitario}\} \rightarrow \text{Subtotal}$$
+  donde el determinante $\{\text{Cantidad, PrecioUnitario}\}$ no es superclave y `Subtotal` no es un atributo primo.
+
+---
+
+### Proceso de normalización a 3FN y comprobación de BCNF
+
+1. **Eliminación de transitividad y campos derivados en `DETALLE_PEDIDO` y `PEDIDO`:**
+   * Se elimina la dependencia $\{\text{Cantidad, PrecioUnitario}\} \rightarrow \text{Subtotal}$ removiendo el atributo derivado `Subtotal` de `DETALLE_PEDIDO` (y `Total` de `PEDIDO`), calculándolos dinámicamente en consultas o vistas.
+   * **Esquema resultante:** `DETALLE_PEDIDO(ID_Pedido, ID_Platillo, Cantidad, PrecioUnitario)`.
+   * **Comprobación BCNF:** Su único determinante no trivial es $\{\text{IDPedido, IDPlatillo}\}$, que es superclave. **Cumple BCNF.**
+
+2. **Normalización de teléfonos multivaluados en `CLIENTE` y `EMPLEADO`:**
+   * Se elimina la columna redundante `Telefono` de `CLIENTE` (quedando cubierta por `TELEFONO_CLIENTE(ID_Cliente, Telefono)`).
+   * Se descompone `EMPLEADO` extrayendo `Telefono` hacia la nueva tabla `TELEFONO_EMPLEADO(ID_Empleado, Telefono)`.
+   * **Comprobación BCNF:** En `EMPLEADO(ID_Empleado, Nombre, FechaContratacion, RFC)`, los únicos determinantes son `ID_Empleado` y `RFC`; ambos son claves candidatas (superclaves). **Cumple BCNF.**
+
+3. **Saneamiento de llaves foráneas y nombres en `PLATILLO` y `CHEF`:**
+   * Se elimina la columna `ID_Empleado` de `PLATILLO` para respetar la cardinalidad N:M representada en `ASIGNACION_CHEF_PLATILLO`.
+   * Se corrige el nombre de la columna `Row 3` a `Especialidad` en la tabla `CHEF`.
+   * **Comprobación BCNF:** Tanto `PLATILLO(ID_Platillo, Nombre, Descripcion, Precio)` como `CHEF(ID_Empleado, AñosExperiencia, Especialidad)` tienen como único determinante su llave primaria. **Cumplen BCNF.**
+
+---
+
+### Comprobación de reunión sin pérdida 
+
+#### Prueba de reunión sin pérdida (Atributos comunes)
+Al descomponer `EMPLEADO_ORIGINAL(ID_Empleado, Nombre, FechaContratacion, RFC, Telefono)` en:
+* $R_1 = \text{EMPLEADO}(\text{IDEmpleado, Nombre, FechaContratacion, RFC})$
+* $R_2 = \text{TELEFONOEMPLEADO}(\text{IDEmpleado, Telefono})$
+
+Calculamos la intersección de atributos:
+$$R_1 \cap R_2 = \{\text{IDEmpleado}\}$$
+
+Dado que $\text{IDEmpleado}$ es clave primaria de $R_1$, la dependencia funcional $(R_1 \cap R_2) \rightarrow R_1$ se cumple en $F^+$. Por el teorema de descomposición binaria, $R_1 \bowtie R_2$ garantiza una **reunión sin pérdida**, reconstruyendo exactamente las tuplas originales sin generar tuplas espurias.
+
+#### Preservación de dependencias
+Al proyectar $F_{\min}$ sobre cada una de las tablas resultantes del esquema normalizado (`EMPLEADO`, `TELEFONO_EMPLEADO`, `MESERO`, `CHEF`, `CLIENTE`, `TELEFONO_CLIENTE`, `PEDIDO`, `PLATILLO`, `DETALLE_PEDIDO`, `ASIGNACION_CHEF_PLATILLO`), cada dependencia funcional tiene todos sus atributos (determinante y determinado) contenidos dentro de una misma tabla. Por lo tanto:
+$$(F_1 \cup F_2 \cup \dots \cup F_{10})^+ = F^+$$
+Se preservan el 100% de las dependencias funcionales sin necesidad de verificar restricciones entre múltiples tablas.
+
+
+
