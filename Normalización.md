@@ -86,7 +86,7 @@ Esquema: $R = \{\text{IDEmpleado, Nombre, Telefono, FechaContratacion, RFC}\}$
 
 2. **Probando $X = \{\text{RFC}\}$:**
    * Inicialización: $\{\text{RFC}\}^+ = \{\text{RFC}\}$
-   * Aplicando $DF_2$: $\{\text{RFC}\}^+ = \{\text{RFC, ID\_Empleado, Nombre, Telefono, FechaContratacion}\} = R$
+   * Aplicando $DF_2$: $\{\text{RFC}\}^+ = \{\text{RFC, IDEmpleado, Nombre, Telefono, FechaContratacion}\} = R$
    * **Conclusión:** $\{\text{RFC}\}$ es **clave candidata**.
 
 #### Tabla DETALLE_PEDIDO
@@ -133,4 +133,4 @@ Evaluamos los determinantes compuestos:
 2. **En `DETALLE_PEDIDO`:** Probamos eliminar $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Subtotal}$:
    * Calculamos $\{\text{IDPedido, IDPlatillo}\}^+$ con las dependencias restantes:
      $$\{\text{IDPedido, IDPlatillo}\}^+ \xrightarrow{DF_9} \{\text{IDPedido, IDPlatillo, Cantidad, PrecioUnitario}\} \xrightarrow{DF_{10}} \{\dots, \text{Subtotal}\}$$
-   * Como `Subtotal` se alcanza transitivamente mediante `Cantidad` y `PrecioUnitario`, la dependencia $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Subtotal}$ es **redundante** y se elimina.
+   * Como `Subtotal` se alcanza transitivamente mediante `Cantidad` y `PrecioUnitario`, la dependencia $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Subtotal}$ es **redundante** y se elimina.
