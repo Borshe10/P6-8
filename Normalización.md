@@ -33,43 +33,43 @@
 ### 1. Conjunto $F$ de dependencias funcionales
 
 * **En EMPLEADO:**
-  * $DF_1: \text{ID\_Empleado} \rightarrow \text{Nombre, Telefono, FechaContratacion, RFC}$  
+  * $DF_1: \text{IDEmpleado} \rightarrow \text{Nombre, Telefono, FechaContratacion, RFC}$  
     *Justificación:* Cada empleado recibe un identificador interno único que determina sus datos personales y de contratación.
-  * $DF_2: \text{RFC} \rightarrow \text{ID\_Empleado, Nombre, Telefono, FechaContratacion}$  
+  * $DF_2: \text{RFC} \rightarrow \text{IDEmpleado, Nombre, Telefono, FechaContratacion}$  
     *Justificación:* Por normativa fiscal, el Registro Federal de Contribuyentes (RFC) es único por persona física en México.
 
 * **En MESERO:**
-  * $DF_3: \text{ID\_Empleado} \rightarrow \text{Turno}$  
+  * $DF_3: \text{IDEmpleado} \rightarrow \text{Turno}$  
     *Justificación:* Todo mesero tiene asignado un único turno de atención activo (matutino, vespertino o nocturno).
 
 * **En CHEF:**
-  * $DF_4: \text{ID\_Empleado} \rightarrow \text{AñosExperiencia, Especialidad}$  
+  * $DF_4: \text{IDEmpleado} \rightarrow \text{AñosExperiencia, Especialidad}$  
     *Justificación:* Cada chef registrado tiene asociada su trayectoria en años y su especialidad culinaria principal.
 
 * **En CLIENTE:**
-  * $DF_5: \text{ID\_Cliente} \rightarrow \text{Nombre, Correo, Calle, Numero, Colonia, Telefono}$  
+  * $DF_5: \text{IDCliente} \rightarrow \text{Nombre, Correo, Calle, Numero, Colonia, Telefono}$  
     *Justificación:* Cada cliente cuenta con un identificador único que determina sus datos de contacto y domicilio.
 
 * **En TELEFONO_CLIENTE:**
-  * $DF_6: \{\text{ID\_Cliente, Telefono}\} \rightarrow \{\text{ID\_Cliente, Telefono}\}$ *(Dependencia trivial)*  
+  * $DF_6: \{\text{IDCliente, Telefono}\} \rightarrow \{\text{IDCliente, Telefono}\}$ *(Dependencia trivial)*  
     *Justificación:* Un cliente puede registrar múltiples números telefónicos y un mismo número fijo puede pertenecer a más de un cliente del mismo hogar; ambos atributos forman la clave.
 
 * **En PEDIDO:**
-  * $DF_7: \text{ID\_Pedido} \rightarrow \text{FechaHora, ID\_Cliente, ID\_Mesero, Total}$  
+  * $DF_7: \text{IDPedido} \rightarrow \text{FechaHora, IDCliente, IDMesero, Total}$  
     *Justificación:* Cada orden tiene un folio único, ocurre en una fecha y hora específica, pertenece a un único cliente y es atendida por un único mesero.
 
 * **En PLATILLO:**
-  * $DF_8: \text{ID\_Platillo} \rightarrow \text{Nombre, Descripcion, Precio, ID\_Empleado}$  
+  * $DF_8: \text{IDPlatillo} \rightarrow \text{Nombre, Descripcion, Precio, IDEmpleado}$  
     *Justificación:* Cada platillo de la carta tiene un código único que determina su nombre, descripción y precio vigente.
 
 * **En DETALLE_PEDIDO:**
-  * $DF_9: \{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Cantidad, PrecioUnitario, Subtotal}$  
+  * $DF_9: \{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Cantidad, PrecioUnitario, Subtotal}$  
     *Justificación:* Dentro de un mismo pedido, un platillo se consolida en un solo renglón que indica la cantidad solicitada y el precio unitario vigente al momento de levantar la orden.
   * $DF_{10}: \{\text{Cantidad, PrecioUnitario}\} \rightarrow \text{Subtotal}$  
     *Justificación:* Por regla aritmética de facturación del restaurante, el subtotal de cada renglón equivale exactamente al producto de la cantidad por el precio unitario.
 
 * **En ASIGNACION_CHEF_PLATILLO:**
-  * $DF_{11}: \{\text{ID\_Empleado, ID\_Platillo}\} \rightarrow \text{FechaAsignacion}$  
+  * $DF_{11}: \{\text{IDEmpleado, IDPlatillo}\} \rightarrow \text{FechaAsignacion}$  
     *Justificación:* La fecha de asignación corresponde al momento en que a un chef específico se le asigna la preparación de un platillo determinado.
 
 ---
@@ -77,12 +77,12 @@
 ### 2. Cálculo de cierre de atributos para claves candidatas
 
 #### Tabla EMPLEADO
-Esquema: $R = \{\text{ID\_Empleado, Nombre, Telefono, FechaContratacion, RFC}\}$
+Esquema: $R = \{\text{IDEmpleado, Nombre, Telefono, FechaContratacion, RFC}\}$
 
-1. **Probando $X = \{\text{ID\_Empleado}\}$:**
-   * Inicialización: $\{\text{ID\_Empleado}\}^+ = \{\text{ID\_Empleado}\}$
-   * Aplicando $DF_1$: $\{\text{ID\_Empleado}\}^+ = \{\text{ID\_Empleado, Nombre, Telefono, FechaContratacion, RFC}\} = R$
-   * **Conclusión:** $\{\text{ID\_Empleado}\}$ es **clave candidata**.
+1. **Probando $X = \{\text{IDEmpleado}\}$:**
+   * Inicialización: $\{\text{IDEmpleado}\}^+ = \{\text{IDEmpleado}\}$
+   * Aplicando $DF_1$: $\{\text{IDEmpleado}\}^+ = \{\text{IDEmpleado, Nombre, Telefono, FechaContratacion, RFC}\} = R$
+   * **Conclusión:** $\{\text{IDEmpleado}\}$ es **clave candidata**.
 
 2. **Probando $X = \{\text{RFC}\}$:**
    * Inicialización: $\{\text{RFC}\}^+ = \{\text{RFC}\}$
@@ -90,15 +90,15 @@ Esquema: $R = \{\text{ID\_Empleado, Nombre, Telefono, FechaContratacion, RFC}\}$
    * **Conclusión:** $\{\text{RFC}\}$ es **clave candidata**.
 
 #### Tabla DETALLE_PEDIDO
-Esquema: $R = \{\text{ID\_Pedido, ID\_Platillo, Cantidad, PrecioUnitario, Subtotal}\}$
+Esquema: $R = \{\text{IDPedido, IDPlatillo, Cantidad, PrecioUnitario, Subtotal}\}$
 
 1. **Probando subconjuntos propios:**
-   * $\{\text{ID\_Pedido}\}^+ = \{\text{ID\_Pedido}\} \neq R$
-   * $\{\text{ID\_Platillo}\}^+ = \{\text{ID\_Platillo}\} \neq R$
-2. **Probando $X = \{\text{ID\_Pedido, ID\_Platillo}\}$:**
-   * Inicialización: $\{\text{ID\_Pedido, ID\_Platillo}\}^+ = \{\text{ID\_Pedido, ID\_Platillo}\}$
-   * Aplicando $DF_9$: $\{\text{ID\_Pedido, ID\_Platillo, Cantidad, PrecioUnitario, Subtotal}\} = R$
-   * **Conclusión:** $\{\text{ID\_Pedido, ID\_Platillo}\}$ es la **única clave candidata**.
+   * $\{\text{IDPedido}\}^+ = \{\text{IDPedido}\} \neq R$
+   * $\{\text{IDPlatillo}\}^+ = \{\text{IDPlatillo}\} \neq R$
+2. **Probando $X = \{\text{IDPedido, IDPlatillo}\}$:**
+   * Inicialización: $\{\text{IDPedido, IDPlatillo}\}^+ = \{\text{IDPedido, IDPlatillo}\}$
+   * Aplicando $DF_9$: $\{\text{IDPedido, IDPlatillo, Cantidad, PrecioUnitario, Subtotal}\} = R$
+   * **Conclusión:** $\{\text{IDPedido, IDPlatillo}\}$ es la **única clave candidata**.
 
 ---
 
@@ -106,31 +106,31 @@ Esquema: $R = \{\text{ID\_Pedido, ID\_Platillo, Cantidad, PrecioUnitario, Subtot
 
 #### Paso 1: Lados derechos simples
 Se descomponen todas las dependencias con múltiples atributos en el lado derecho:
-* $\text{ID\_Empleado} \rightarrow \text{Nombre}$, $\text{ID\_Empleado} \rightarrow \text{Telefono}$, $\text{ID\_Empleado} \rightarrow \text{FechaContratacion}$, $\text{ID\_Empleado} \rightarrow \text{RFC}$
-* $\text{RFC} \rightarrow \text{ID\_Empleado}$, $\text{RFC} \rightarrow \text{Nombre}$, $\text{RFC} \rightarrow \text{Telefono}$, $\text{RFC} \rightarrow \text{FechaContratacion}$
-* $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Cantidad}$, $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{PrecioUnitario}$, $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Subtotal}$
+* $\text{IDEmpleado} \rightarrow \text{Nombre}$, $\text{IDEmpleado} \rightarrow \text{Telefono}$, $\text{IDEmpleado} \rightarrow \text{FechaContratacion}$, $\text{IDEmpleado} \rightarrow \text{RFC}$
+* $\text{RFC} \rightarrow \text{IDEmpleado}$, $\text{RFC} \rightarrow \text{Nombre}$, $\text{RFC} \rightarrow \text{Telefono}$, $\text{RFC} \rightarrow \text{FechaContratacion}$
+* $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Cantidad}$, $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{PrecioUnitario}$, $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Subtotal}$
 * $\{\text{Cantidad, PrecioUnitario}\} \rightarrow \text{Subtotal}$
 
 #### Paso 2: Eliminación de atributos extraños en lados izquierdos
 Evaluamos los determinantes compuestos:
-* En $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Cantidad}$:
-  * $\{\text{ID\_Pedido}\}^+ = \{\text{ID\_Pedido}\}$ (no contiene a `Cantidad`).
-  * $\{\text{ID\_Platillo}\}^+ = \{\text{ID\_Platillo}\}$ (no contiene a `Cantidad`).
+* En $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Cantidad}$:
+  * $\{\text{IDPedido}\}^+ = \{\text{IDPedido}\}$ (no contiene a `Cantidad`).
+  * $\{\text{IDPlatillo}\}^+ = \{\text{IDPlatillo}\}$ (no contiene a `Cantidad`).
   * Ningún atributo es extraño.
 * En $\{\text{Cantidad, PrecioUnitario}\} \rightarrow \text{Subtotal}$:
   * $\{\text{Cantidad}\}^+ = \{\text{Cantidad}\}$ y $\{\text{PrecioUnitario}\}^+ = \{\text{PrecioUnitario}\}$.
   * Ningún atributo es extraño.
-* En $\{\text{ID\_Empleado, ID\_Platillo}\} \rightarrow \text{FechaAsignacion}$:
-  * $\{\text{ID\_Empleado}\}^+$ y $\{\text{ID\_Platillo}\}^+$ no determinan `FechaAsignacion` por separado.
+* En $\{\text{IDEmpleado, IDPlatillo}\} \rightarrow \text{FechaAsignacion}$:
+  * $\{\text{IDEmpleado}\}^+$ y $\{\text{IDPlatillo}\}^+$ no determinan `FechaAsignacion` por separado.
   * Ningún atributo es extraño.
 
 #### Paso 3: Eliminación de dependencias redundantes
 1. **En `EMPLEADO`:** Probamos eliminar $\text{RFC} \rightarrow \text{Nombre}$ del conjunto:
    * Calculamos $\{\text{RFC}\}^+$ usando las dependencias restantes:
-     $$\{\text{RFC}\}^+ = \{\text{RFC}\} \xrightarrow{\text{RFC} \rightarrow \text{ID\_Empleado}} \{\text{RFC, ID\_Empleado}\} \xrightarrow{\text{ID\_Empleado} \rightarrow \text{Nombre}} \{\text{RFC, ID\_Empleado, Nombre}\}$$
+     $$\{\text{RFC}\}^+ = \{\text{RFC}\} \xrightarrow{\text{RFC} \rightarrow \text{IDEmpleado}} \{\text{RFC, IDEmpleado}\} \xrightarrow{\text{IDEmpleado} \rightarrow \text{Nombre}} \{\text{RFC, IDEmpleado, Nombre}\}$$
    * Como `Nombre` sigue derivándose de `RFC`, la dependencia $\text{RFC} \rightarrow \text{Nombre}$ es **redundante**. Por el mismo cierre, también se eliminan $\text{RFC} \rightarrow \text{Telefono}$ y $\text{RFC} \rightarrow \text{FechaContratacion}$.
 
-2. **En `DETALLE_PEDIDO`:** Probamos eliminar $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Subtotal}$:
-   * Calculamos $\{\text{ID\_Pedido, ID\_Platillo}\}^+$ con las dependencias restantes:
-     $$\{\text{ID\_Pedido, ID\_Platillo}\}^+ \xrightarrow{DF_9} \{\text{ID\_Pedido, ID\_Platillo, Cantidad, PrecioUnitario}\} \xrightarrow{DF_{10}} \{\dots, \text{Subtotal}\}$$
+2. **En `DETALLE_PEDIDO`:** Probamos eliminar $\{\text{IDPedido, IDPlatillo}\} \rightarrow \text{Subtotal}$:
+   * Calculamos $\{\text{IDPedido, IDPlatillo}\}^+$ con las dependencias restantes:
+     $$\{\text{IDPedido, IDPlatillo}\}^+ \xrightarrow{DF_9} \{\text{IDPedido, IDPlatillo, Cantidad, PrecioUnitario}\} \xrightarrow{DF_{10}} \{\dots, \text{Subtotal}\}$$
    * Como `Subtotal` se alcanza transitivamente mediante `Cantidad` y `PrecioUnitario`, la dependencia $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Subtotal}$ es **redundante** y se elimina.
