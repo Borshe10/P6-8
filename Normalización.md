@@ -16,13 +16,14 @@
 
 |Tabla|Pauta que falla|Diagnóstico y justificación|
 |:--|:--|:--|
-|**`CLIENTE`**|**Sin anomalías**|Conserva la columna `Telefono` a pesar de existir ya la tabla `TELEFONO_CLIENTE` para este atributo multivaluado. Si un cliente registra varios números, o se deja `CLIENTE.Telefono` en `NULL` o se duplica un dato generando anomalías de actualización.|
-|**`EMPLEADO`**|**Sin anomalías**|Incluye `Telefono` como columna atómica única cuando en el modelo EER se definió como multivaluado (doble elipse). Almacenar un solo número limita la regla de negocio y obliga a dejar valores nulos o concatenar cadenas.|
-|**`PLATILLO`**|**Semántica clara**|Contiene la llave foránea `ID_Empleado` (Chef), mezclando la definición del platillo en el menú con la asignación de personal. Como la relación entre chef y platillo es de muchos a muchos (`ASIGNACION_CHEF_PLATILLO`), mantener esa FK en `PLATILLO` obliga a elegir arbitrariamente a un solo chef o a duplicar platillos.|
-|**`CHEF`**|**Semántica clara**|Presenta una columna residual llamada `Row 3` en el esquema Crow's Foot en lugar de `Especialidad` (como estaba definido en el diagrama Chen), perdiendo claridad semántica.|
-|**`DETALLE_PEDIDO`**|**Sin anomalías**|Almacena el atributo derivado `Subtotal` ($Cantidad \times PrecioUnitario$). Si se actualiza `Cantidad` o `PrecioUnitario` sin recalcular `Subtotal`, se produce una anomalía de modificación.|
-|**`PEDIDO`**|**Sin anomalías**|Almacena el atributo derivado `Total` ($\sum Subtotal$). Cualquier inserción, borrado o edición en `DETALLE_PEDIDO` deja inconsistente el monto total guardado en `PEDIDO`.|
-|**`MESERO`, `TELEFONO_CLIENTE`, `ASIGNACION_CHEF_PLATILLO`**|**Ninguna**|Cumplen con las cuatro pautas: tienen un significado único y claro, no presentan redundancias ni anomalías, no requieren nulos en atributos clave y no generan tuplas espurias al reunirse.|
+|**`CLIENTE`**|**Sin anomalías**|Conserva la columna `Telefono` a pesar de existir ya la tabla `TELEFONO_CLIENTE` para este atributo multivaluado. Si un cliente registra varios números, o se deja la columna vacía si no tiene teléfono, se generan redundancia y valores nulos innecesarios.|
+|**`EMPLEADO`**|**Sin anomalías**|Incluye `Telefono` como columna atómica única cuando en el modelo EER se definió como multivaluado (doble elipse). Almacenar un solo número limita la regla del modelo y puede causar pérdida de información o duplicación de empleados para representar varios teléfonos.|
+|**`PLATILLO`**|**Semántica clara**|Contiene la llave foránea `ID_Empleado` (Chef), mezclando la definición del platillo en el menú con la asignación de personal. Como la relación entre chef y platillo puede ser muchos a muchos, esta columna puede representar únicamente una asignación y no una propiedad inherente del platillo.|
+|**`CHEF`**|**Semántica clara**|Presenta una columna residual llamada `Row 3` en el esquema Crow's Foot en lugar de `Especialidad` (como estaba definido en el diagrama Chen), perdiendo claridad semántica y dificultando comprender qué dato representa.|
+|**`DETALLE_PEDIDO`**|**Sin anomalías**|Almacena el atributo derivado `Subtotal` ($Cantidad \times PrecioUnitario$). Si se actualiza `Cantidad` o `PrecioUnitario` sin recalcular `Subtotal`, se produce inconsistencia; además, el valor puede calcularse siempre a partir de los otros dos.|
+|**`PEDIDO`**|**Sin anomalías**|Almacena el atributo derivado `Total` ($\sum Subtotal$). Cualquier inserción, borrado o edición en `DETALLE_PEDIDO` deja inconsistente el monto total guardado en `PEDIDO`, salvo que existan mecanismos automáticos de sincronización.|
+|**`MESERO`, `TELEFONO_CLIENTE`, `ASIGNACION_CHEF_PLATILLO`**|**Ninguna**|Cumplen con las cuatro pautas: tienen un significado único y claro, no presentan redundancias ni anomalías, no requieren nulos artificiales y sus claves determinan sus atributos propios.|
+
 
 
 
@@ -73,7 +74,7 @@
 
 ---
 
-### 2. Cálculo de cierre de atributos  para claves candidatas
+### 2. Cálculo de cierre de atributos para claves candidatas
 
 #### Tabla EMPLEADO
 Esquema: $R = \{\text{ID\_Empleado, Nombre, Telefono, FechaContratacion, RFC}\}$
@@ -103,7 +104,7 @@ Esquema: $R = \{\text{ID\_Pedido, ID\_Platillo, Cantidad, PrecioUnitario, Subtot
 
 ### 3. Reducción de $F$ a un conjunto mínimo ($F_{\min}$)
 
-#### Paso 1: Lados derechos simples 
+#### Paso 1: Lados derechos simples
 Se descomponen todas las dependencias con múltiples atributos en el lado derecho:
 * $\text{ID\_Empleado} \rightarrow \text{Nombre}$, $\text{ID\_Empleado} \rightarrow \text{Telefono}$, $\text{ID\_Empleado} \rightarrow \text{FechaContratacion}$, $\text{ID\_Empleado} \rightarrow \text{RFC}$
 * $\text{RFC} \rightarrow \text{ID\_Empleado}$, $\text{RFC} \rightarrow \text{Nombre}$, $\text{RFC} \rightarrow \text{Telefono}$, $\text{RFC} \rightarrow \text{FechaContratacion}$
@@ -127,9 +128,9 @@ Evaluamos los determinantes compuestos:
 1. **En `EMPLEADO`:** Probamos eliminar $\text{RFC} \rightarrow \text{Nombre}$ del conjunto:
    * Calculamos $\{\text{RFC}\}^+$ usando las dependencias restantes:
      $$\{\text{RFC}\}^+ = \{\text{RFC}\} \xrightarrow{\text{RFC} \rightarrow \text{ID\_Empleado}} \{\text{RFC, ID\_Empleado}\} \xrightarrow{\text{ID\_Empleado} \rightarrow \text{Nombre}} \{\text{RFC, ID\_Empleado, Nombre}\}$$
-   * Como `Nombre` sigue derivándose de `RFC`, la dependencia $\text{RFC} \rightarrow \text{Nombre}$ es **redundante**. Por el mismo cierre, también se eliminan $\text{RFC} \rightarrow \text{Telefono}$ y $\text{RFC} \rightarrow \text{FechaContratacion}$, conservando únicamente $\text{RFC} \rightarrow \text{ID\_Empleado}$.
+   * Como `Nombre` sigue derivándose de `RFC`, la dependencia $\text{RFC} \rightarrow \text{Nombre}$ es **redundante**. Por el mismo cierre, también se eliminan $\text{RFC} \rightarrow \text{Telefono}$ y $\text{RFC} \rightarrow \text{FechaContratacion}$.
 
 2. **En `DETALLE_PEDIDO`:** Probamos eliminar $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Subtotal}$:
    * Calculamos $\{\text{ID\_Pedido, ID\_Platillo}\}^+$ con las dependencias restantes:
      $$\{\text{ID\_Pedido, ID\_Platillo}\}^+ \xrightarrow{DF_9} \{\text{ID\_Pedido, ID\_Platillo, Cantidad, PrecioUnitario}\} \xrightarrow{DF_{10}} \{\dots, \text{Subtotal}\}$$
-   * Como `Subtotal` se alcanza transitivamente mediante `Cantidad` y `PrecioUnitario`, la dependencia $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Subtotal}$ es **redundante** y se elimina de $F_{\min}$.
+   * Como `Subtotal` se alcanza transitivamente mediante `Cantidad` y `PrecioUnitario`, la dependencia $\{\text{ID\_Pedido, ID\_Platillo}\} \rightarrow \text{Subtotal}$ es **redundante** y se elimina.
